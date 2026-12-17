@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لوحة البحث بالرقم</title>
+<meta name="theme-color" content="#0d4a3a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="البحث بالرقم">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --green:#0d4a3a; --green-2:#12634d; --green-soft:#eaf2ee;
+  --cream:#f6f1e5; --card:#fffdf7; --ink:#16241f; --muted:#5e6f68;
+  --line:#e3dac7; --line-2:#cddcd5;
+  --amber:#8a6200; --amber-bg:#fdf3dc;
+  --red:#8a2b1f; --red-bg:#fbe9e6;
+  --ok:#0d4a3a; --ok-bg:#e7f2ec;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--cream); color:var(--ink);
+  font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic","Cairo",system-ui,sans-serif;
+  font-size:17px; line-height:1.65;
+  -webkit-text-size-adjust:100%;
+  padding-bottom:calc(28px + env(safe-area-inset-bottom));
+}
+.wrap{max-width:600px;margin:0 auto}
+h1,h2,h3{margin:0;font-weight:700;line-height:1.35}
+p{margin:0 0 10px}
+a{color:var(--green-2)}
+
+.hero{
+  background:var(--green); color:var(--cream);
+  padding:calc(16px + env(safe-area-inset-top)) 16px 20px;
+  border-radius:0 0 24px 24px;
+  display:flex; gap:12px; align-items:center;
+}
+.hero svg{flex:0 0 auto;display:block}
+.hero h1{font-size:21px;letter-spacing:.2px}
+.hero .sub{font-size:14px;opacity:.85;margin-top:2px}
+
+.card{
+  background:var(--card); border:1px solid var(--line);
+  border-radius:18px; margin:12px; padding:14px;
+}
+.card > h2{font-size:17px;margin-bottom:4px}
+.card .lead{font-size:14px;color:var(--muted);margin:0 0 12px}
+
+.field{margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+label.lbl{display:block;font-size:14px;font-weight:700;margin-bottom:6px;color:#2c3d36}
+input[type=text],input[type=date],select,textarea{
+  width:100%; min-height:48px; border:1px solid var(--line);
+  border-radius:12px; padding:10px 12px; font:inherit;
+  background:#fff; color:var(--ink); outline:none;
+}
+textarea{min-height:92px;resize:vertical;line-height:1.6}
+input:focus,select:focus,textarea:focus{border-color:var(--green-2);box-shadow:0 0 0 3px rgba(18,99,77,.14)}
+#num{font-size:23px;font-weight:700;letter-spacing:.6px;direction:ltr;text-align:left;min-height:60px}
+.ltr{direction:ltr;unicode-bidi:isolate}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--line);
+  background:#fff;color:var(--ink);font:inherit;font-weight:700;font-size:16px;
+  cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent;
+}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--green);border-color:var(--green);color:var(--cream)}
+.btn.ghost{background:var(--green-soft);border-color:var(--line-2);color:var(--green)}
+.btn.danger{background:var(--red-bg);border-color:#e8c3bd;color:var(--red)}
+.btn.big{width:100%;min-height:62px;font-size:20px;border-radius:16px}
+.btn.sm{min-height:40px;font-size:14px;padding:0 12px;border-radius:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row.two > *{flex:1 1 0;min-width:0}
+
+.legend{display:grid;gap:8px}
+.legend .v{
+  display:flex;align-items:center;gap:10px;justify-content:space-between;
+  background:var(--green-soft);border:1px solid var(--line-2);
+  border-radius:12px;padding:8px 10px;
+}
+.legend .v .num{font-weight:700;font-size:17px;letter-spacing:.4px;direction:ltr;unicode-bidi:isolate}
+.legend .v .tag{font-size:12px;color:var(--muted);display:block;margin-bottom:1px}
+.legend .v button{flex:0 0 auto}
+
+.tgt{border:1px solid var(--line);border-radius:14px;padding:10px 10px 12px;margin-bottom:10px;background:#fffefb}
+.tgt:last-child{margin-bottom:0}
+.tgt .head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.tgt .name{font-weight:700;font-size:15.5px}
+.tgt .hint{font-size:12px;color:var(--muted)}
+.chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.chips.one{grid-template-columns:1fr}
+.chip{
+  min-width:0; min-height:46px; padding:0 4px;
+  display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid var(--line-2);border-radius:11px;background:var(--green-soft);
+  color:var(--green);font-size:14px;font-weight:700;text-decoration:none;
+  direction:ltr;unicode-bidi:isolate;
+}
+.chip:active{background:#d9e8e1}
+
+.note{font-size:13.5px;color:var(--muted);margin:10px 0 0}
+.warn{
+  font-size:14px;border-radius:12px;padding:10px 12px;margin:10px 0 0;
+  background:var(--amber-bg);border:1px solid #ecd8a8;color:var(--amber);
+}
+.warn.ok{background:var(--ok-bg);border-color:#c6ded3;color:var(--ok)}
+.warn.hide{display:none}
+
+.badge{
+  display:inline-block;font-size:12.5px;font-weight:700;
+  padding:3px 9px;border-radius:999px;border:1px solid;
+}
+.badge.none{background:#eef1ef;border-color:#d8ded9;color:#4a5a53}
+.badge.lead{background:var(--amber-bg);border-color:#ecd8a8;color:var(--amber)}
+.badge.proof{background:var(--ok-bg);border-color:#c6ded3;color:var(--ok)}
+
+.rec{border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:10px;background:#fffefb}
+.rec:last-child{margin-bottom:0}
+.rec .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.rec .cid{font-size:13px;font-weight:700;color:var(--green);direction:ltr;unicode-bidi:isolate}
+.rec .num{font-size:17px;font-weight:700;direction:ltr;unicode-bidi:isolate;letter-spacing:.4px}
+.rec .meta{font-size:12.5px;color:var(--muted);margin:2px 0 6px}
+.rec .found{font-size:15px;white-space:pre-wrap;word-break:break-word;margin:0 0 10px}
+.empty{font-size:14px;color:var(--muted);text-align:center;padding:14px 6px}
+
+.panel{background:var(--green-soft);border:1px solid var(--line-2);border-radius:18px;margin:12px;padding:14px}
+.panel h2{font-size:16px;margin-bottom:8px}
+.panel ul{margin:0;padding:0 18px 0 0;font-size:14.5px}
+.panel li{margin-bottom:7px}
+.panel li:last-child{margin-bottom:0}
+.foot{text-align:center;font-size:12.5px;color:var(--muted);margin:16px 12px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true">
+    <circle cx="24" cy="24" r="21" fill="none" stroke="#f6f1e5" stroke-width="1.6" opacity=".55"/>
+    <path d="M30.6 9.4a15.6 15.6 0 1 0 8.2 20.5A12.6 12.6 0 0 1 30.6 9.4z" fill="#f6f1e5"/>
+    <circle cx="37.4" cy="13.2" r="2.1" fill="#f6f1e5"/>
+  </svg>
+  <div>
+    <h1>لوحة البحث بالرقم</h1>
+    <div class="sub">رقم واحد ← كل روابط البحث جاهزة، وسجل بالحالات</div>
+  </div>
+</header>
+
+<section class="card" id="numCard">
+  <h2>الرقم</h2>
+  <p class="lead">اكتب الرقم بأي شكل: ٠١٠… أو +٢٠… أو ٠٠٢٠… أو بمسافات وشرط. الأداة بتظبطه لوحدها.</p>
+  <div class="field">
+    <label class="lbl" for="num">رقم الموبايل</label>
+    <input id="num" type="text" inputmode="tel" autocomplete="off" placeholder="01012345678" aria-describedby="numMsg">
+    <div id="numMsg" class="note">لسه مفيش رقم.</div>
+  </div>
+  <div class="row">
+    <button class="btn ghost" id="copyNum" type="button">انسخ الرقم</button>
+    <button class="btn" id="clearNum" type="button">فضّي الخانة</button>
+  </div>
+</section>
+
+<section class="card" id="variantsCard">
+  <h2>الصيغ اللي هتبحث بيها</h2>
+  <p class="lead">نفس الرقم في ٥ صيغ. كل زرار في الكروت تحت بيفتح بحث بصيغة منها.</p>
+  <div class="legend" id="legend"></div>
+</section>
+
+<section class="card" id="openAllCard">
+  <h2>افتح الكل بضغطة</h2>
+  <p class="lead">جوجل، تروكولر، واتساب، فيسبوك، وخرائط — كل واحد في تبويب لوحده.</p>
+  <button class="btn primary big" id="openAll" type="button">افتح الكل</button>
+  <p class="note" id="openAllHint">كل نتيجة بتفتح في تبويب جديد، واسحب بين التبويبات من فوق. مفيش تطبيق يقدر يعرض نتايج جوجل أو تروكولر أو واتساب جواه، فبيفتحهم بره.</p>
+  <div class="warn hide" id="openAllMsg" role="status"></div>
+</section>
+
+<section class="card" id="targetsCard">
+  <h2>روابط البحث</h2>
+  <p class="lead" id="targetsLead">اكتب الرقم الأول وتطلع الروابط كلها هنا.</p>
+  <div id="targets"></div>
+</section>
+
+<section class="card" id="recordCard">
+  <h2 id="formTitle">تسجيل نتيجة بحث</h2>
+  <p class="lead">كل بحث بيتسجل بكود حالة، من غير أسماء. اللي بتكتبه بيتخزن على الموبايل بس.</p>
+  <div class="field">
+    <label class="lbl" for="caseId">كود الحالة</label>
+    <input id="caseId" type="text" dir="ltr" style="text-align:left">
+  </div>
+  <div class="field">
+    <label class="lbl" for="recNum">الرقم</label>
+    <input id="recNum" type="text" dir="ltr" style="text-align:left;font-weight:700" placeholder="01012345678">
+  </div>
+  <div class="field">
+    <label class="lbl" for="recDate">التاريخ</label>
+    <input id="recDate" type="date">
+  </div>
+  <div class="field">
+    <label class="lbl" for="recFound">لقيت إيه؟ (بكلامك)</label>
+    <textarea id="recFound" placeholder="مثال: الرقم ظاهر في إعلان بيع موتوسيكل على أوليكس بتاريخ اليوم، الاسم على تروكولر «أحمد م.»"></textarea>
+  </div>
+  <div class="field">
+    <label class="lbl" for="recVerdict">التقييم</label>
+    <select id="recVerdict">
+      <option value="none">مفيش نتايج</option>
+      <option value="lead">مؤشر يحتاج تحقق</option>
+      <option value="proof">دليل موثق</option>
+    </select>
+  </div>
+  <div class="row two">
+    <button class="btn primary" id="saveRec" type="button">حفظ الحالة</button>
+    <button class="btn hide" id="cancelEdit" type="button" style="display:none">إلغاء التعديل</button>
+  </div>
+  <div class="warn hide" id="formMsg" role="status"></div>
+</section>
+
+<section class="card" id="recordsCard">
+  <h2>الحالات المسجلة</h2>
+  <div class="field">
+    <label class="lbl" for="search">دوّر في السجل</label>
+    <input id="search" type="text" placeholder="رقم، كود حالة، أو كلمة من اللي كتبته">
+  </div>
+  <div id="records"></div>
+</section>
+
+<section class="card" id="backupCard">
+  <h2>نسخة احتياطية</h2>
+  <p class="lead">السجل متخزن على الموبايل. لو مسحت بيانات المتصفح هيتمسح، فخد نسخة من وقت للتاني.</p>
+  <div class="row two">
+    <button class="btn ghost" id="exportBtn" type="button">نزّل نسخة</button>
+    <button class="btn" id="importBtn" type="button">رجّع نسخة</button>
+  </div>
+  <input type="file" id="importFile" accept="application/json,.json" class="sr">
+  <div class="warn hide" id="backupMsg" role="status"></div>
+</section>
+
+<section class="panel" id="limits">
+  <h2>حدود البحث — اقراها مرة واحدة</h2>
+  <ul>
+    <li>الاسم اللي على تروكولر بيكتبه ناس عاديين، وكتير منه غلط أو قديم أو مش بتاع صاحب الرقم.</li>
+    <li>رقم مسجل باسم بيزنس مش دليل إن عندهم فلوس.</li>
+    <li>بوست على فيسبوك أو إعلان بيع مؤشر بيفتح سؤال، مش دليل.</li>
+    <li>صورة واتس مش إثبات هوية.</li>
+    <li>القرار يتبني على مستند أو زيارة، والبحث بالرقم مجرد مؤشر.</li>
+  </ul>
+</section>
+
+<section class="panel" id="privacy">
+  <h2>الأداة دي بتعمل إيه ومش بتعمل إيه</h2>
+  <ul>
+    <li>بتجهّز روابط بحث بس، وإنت اللي بتفتحها. مفيش سحب بيانات تلقائي من أي موقع.</li>
+    <li>مفيش قواعد بيانات مسربة، ومفيش أدوات تتبع أو تحديد موقع.</li>
+    <li>مفيش أي اتصال بأي موقع تاني (لا جوجل ولا تروكولر ولا غيره)، ومفيش تتبع ليك.</li>
+    <li>كل اللي بتسجله بيتخزن على الموبايل بس، ومش بيتبعت لحتة تانية.</li>
+    <li>اكتب كود حالة من غير أسماء، عشان الملف ميبقاش سجل بأسماء ناس.</li>
+  </ul>
+</section>
+
+<p class="foot">لوحة البحث بالرقم · بتشتغل من غير نت · البيانات على جهازك</p>
+</div>
+<script>
+(function(){
+'use strict';
+
+var LS_KEY = 'raqm.records.v1';
+var VERDICTS = { none:'مفيش نتايج', lead:'مؤشر يحتاج تحقق', proof:'دليل موثق' };
+
+/* ---------- digits & normalization ---------- */
+function toAsciiDigits(s){
+  return String(s == null ? '' : s)
+    .replace(/[\u0660-\u0669]/g, function(d){ return String(d.charCodeAt(0) - 0x0660); })
+    .replace(/[\u06F0-\u06F9]/g, function(d){ return String(d.charCodeAt(0) - 0x06F0); });
+}
+function toArabicDigits(s){
+  return String(s).replace(/[0-9]/g, function(d){ return String.fromCharCode(0x0660 + (+d)); });
+}
+function digitsOf(s){ return toAsciiDigits(s).replace(/\D+/g, ''); }
+function iso(s){ return '\u2066' + s + '\u2069'; }
+
+function parseNumber(raw){
+  var d = digitsOf(raw);
+  if(!d) return null;
+  if(d.indexOf('00') === 0 && d.slice(2).indexOf('20') === 0) d = d.slice(2);
+  var local = null;
+  if(d.indexOf('20') === 0 && d.length === 12) local = '0' + d.slice(2);
+  else if(d.indexOf('01') === 0 && d.length === 11) local = d;
+  else if(d.charAt(0) === '1' && d.length === 10) local = '0' + d;
+  else if(d.charAt(0) === '0' && d.length >= 9) local = d;
+  else if(d.length >= 8) local = d;
+  if(!local) return null;
+  var bare = (local.indexOf('0') !== 0 && local.indexOf('20') === 0) ? local : '20' + local.replace(/^0+/, '');
+  return {
+    local: local,
+    intl: '+' + bare,
+    zero: '00' + bare,
+    bare: bare,
+    arabic: toArabicDigits(local),
+    valid: /^01[0125][0-9]{8}$/.test(local)
+  };
+}
+
+var VARIANTS = [
+  { k:'local',  label:'01',   tag:'محلي' },
+  { k:'intl',   label:'+20',  tag:'دولي' },
+  { k:'zero',   label:'0020', tag:'خارج مصر' },
+  { k:'bare',   label:'20',   tag:'بدون \u2066+\u2069' },
+  { k:'arabic', label:'عربي', tag:'أرقام عربية' }
+];
+
+/* ---------- link builders ---------- */
+function google(q){ return 'https://www.google.com/search?q=' + encodeURIComponent(q); }
+function siteQuery(v, domain){ return google('"' + v + '" site:' + domain); }
+
+var TARGETS = [
+  { k:'google',    name:'جوجل — بحث عام',        hint:'الرقم بين علامتي تنصيص', fn:function(v){ return google('"' + v + '"'); } },
+  { k:'facebook',  name:'فيسبوك',                hint:'بوستات وإعلانات',        fn:function(v){ return siteQuery(v, 'facebook.com'); } },
+  { k:'instagram', name:'انستجرام',              hint:'',                       fn:function(v){ return siteQuery(v, 'instagram.com'); } },
+  { k:'tiktok',    name:'تيك توك',               hint:'',                       fn:function(v){ return siteQuery(v, 'tiktok.com'); } },
+  { k:'olx',       name:'أوليكس',                hint:'',                       fn:function(v){ return siteQuery(v, 'olx.com.eg'); } },
+  { k:'dubizzle',  name:'دوبيزل',                hint:'',                       fn:function(v){ return siteQuery(v, 'dubizzle.com.eg'); } },
+  { k:'telegram',  name:'تليجرام',               hint:'',                       fn:function(v){ return siteQuery(v, 't.me'); } },
+  { k:'linkedin',  name:'لينكد إن',              hint:'',                       fn:function(v){ return siteQuery(v, 'linkedin.com'); } },
+  { k:'youtube',   name:'يوتيوب',                hint:'',                       fn:function(v){ return siteQuery(v, 'youtube.com'); } },
+  { k:'maps',      name:'خرائط جوجل',            hint:'بحث مباشر بالرقم',       fn:function(v){ return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v); } },
+  { k:'truecaller',name:'تروكولر',               hint:'بصيغة الدولة',           single:true, fn:function(v, c){ return 'https://www.truecaller.com/search/eg/' + c.bare; } },
+  { k:'whatsapp',  name:'واتساب',                hint:'يفتح محادثة بالرقم',     single:true, fn:function(v, c){ return 'https://wa.me/' + c.bare; } },
+  { k:'fbsearch',  name:'فيسبوك — بحث مباشر',    hint:'',                       fn:function(v){ return 'https://www.facebook.com/search/top?q=' + encodeURIComponent(v); } }
+];
+
+function buildLinks(cur){
+  if(!cur) return [];
+  var out = [];
+  TARGETS.forEach(function(t){
+    VARIANTS.forEach(function(v){
+      var val = cur[v.k];
+      out.push({ target:t.k, variant:v.k, value:val, url:t.fn(val, cur) });
+    });
+  });
+  return out;
+}
+
+/* ---------- state ---------- */
+var state = { cur:null, editing:null, records:[] };
+var $ = function(id){ return document.getElementById(id); };
+
+function loadRecords(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    var arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  }catch(e){ return []; }
+}
+function persist(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state.records)); return true; }
+  catch(e){ return false; }
+}
+
+/* ---------- small helpers ---------- */
+function todayISO(){
+  var d = new Date();
+  var m = String(d.getMonth() + 1), day = String(d.getDate());
+  return d.getFullYear() + '-' + (m.length < 2 ? '0' + m : m) + '-' + (day.length < 2 ? '0' + day : day);
+}
+function showMsg(el, text, ok){
+  var n = typeof el === 'string' ? $(el) : el;
+  if(!n) return;
+  n.textContent = text;
+  n.classList.remove('hide');
+  n.classList.toggle('ok', !!ok);
+}
+function hideMsg(el){
+  var n = typeof el === 'string' ? $(el) : el;
+  if(!n) return;
+  n.classList.add('hide');
+  n.textContent = '';
+}
+function copyText(text, okMsg){
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly','');
+    ta.style.position = 'fixed'; ta.style.top = '-1000px';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+    showMsg('numMsg', okMsg, true);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ showMsg('numMsg', okMsg, true); }, fallback);
+  } else { fallback(); }
+}
+function nextCaseId(){
+  var d = new Date();
+  var stamp = String(d.getFullYear()).slice(2) + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0');
+  var prefix = 'C-' + stamp + '-';
+  var n = 0;
+  state.records.forEach(function(r){
+    if(r && typeof r.caseId === 'string' && r.caseId.indexOf(prefix) === 0){
+      var num = parseInt(r.caseId.slice(prefix.length), 10);
+      if(!isNaN(num) && num > n) n = num;
+    }
+  });
+  var next = n + 1;
+  return prefix + (next < 10 ? '0' + next : String(next));
+}
+
+/* ---------- render: number + legend ---------- */
+function renderNumber(){
+  var cur = state.cur;
+  var msg = $('numMsg');
+  if(!cur){
+    msg.textContent = 'لسه مفيش رقم.';
+    msg.className = 'note';
+    return;
+  }
+  if(cur.valid){
+    msg.textContent = 'الرقم مضبوط: ' + iso(cur.local) + ' · دولي ' + iso(cur.intl);
+    msg.className = 'note';
+  } else {
+    msg.textContent = 'الرقم مش شكله رقم موبايل مصري (010/011/012/015 و١١ رقم). هبني الروابط بيه برضه، بس راجعه.';
+    msg.className = 'warn';
+  }
+}
+
+function renderLegend(){
+  var box = $('legend');
+  box.innerHTML = '';
+  if(!state.cur){
+    var p = document.createElement('p');
+    p.className = 'empty';
+    p.textContent = 'الصيغ هتظهر بعد ما تكتب الرقم.';
+    box.appendChild(p);
+    return;
+  }
+  VARIANTS.forEach(function(v){
+    var row = document.createElement('div');
+    row.className = 'v';
+    var left = document.createElement('div');
+    var tag = document.createElement('span');
+    tag.className = 'tag'; tag.textContent = v.tag;
+    var num = document.createElement('span');
+    num.className = 'num'; num.textContent = state.cur[v.k];
+    left.appendChild(tag); left.appendChild(num);
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'btn sm ghost'; btn.textContent = 'انسخ';
+    btn.addEventListener('click', function(){ copyText(state.cur[v.k], 'اتنسخ: ' + state.cur[v.k]); });
+    row.appendChild(left); row.appendChild(btn);
+    box.appendChild(row);
+  });
+}
+
+/* ---------- render: targets ---------- */
+function renderTargets(){
+  var box = $('targets');
+  box.innerHTML = '';
+  var lead = $('targetsLead');
+  if(!state.cur){
+    lead.textContent = 'اكتب الرقم الأول وتطلع الروابط كلها هنا.';
+    var p = document.createElement('p');
+    p.className = 'empty';
+    p.textContent = 'مفيش روابط لسه.';
+    box.appendChild(p);
+    return;
+  }
+  lead.textContent = 'كل زرار بيفتح تبويب جديد. الصيغة مكتوبة على الزرار نفسه.';
+  TARGETS.forEach(function(t){
+    var card = document.createElement('div');
+    card.className = 'tgt';
+    var head = document.createElement('div');
+    head.className = 'head';
+    var nm = document.createElement('span'); nm.className = 'name'; nm.textContent = t.name;
+    head.appendChild(nm);
+    if(t.hint){ var h = document.createElement('span'); h.className = 'hint'; h.textContent = t.hint; head.appendChild(h); }
+    card.appendChild(head);
+
+    var chips = document.createElement('div');
+    chips.className = t.single ? 'chips one' : 'chips';
+    var list = t.single ? [null] : VARIANTS;
+    list.forEach(function(v){
+      var val = v ? state.cur[v.k] : state.cur.bare;
+      var a = document.createElement('a');
+      a.className = 'chip';
+      a.href = t.fn(val, state.cur);
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.dataset.target = t.k;
+      a.dataset.variant = v ? v.k : 'single';
+      a.textContent = v ? v.label : 'افتح';
+      a.title = t.name + ' — ' + val;
+      chips.appendChild(a);
+    });
+    card.appendChild(chips);
+    box.appendChild(card);
+  });
+}
+
+/* ---------- render: records ---------- */
+function renderRecords(){
+  var box = $('records');
+  box.innerHTML = '';
+  var q = ($('search').value || '').trim().toLowerCase();
+  var list = state.records.slice().sort(function(a,b){
+    return (b.updatedAt || b.createdAt || '').localeCompare(a.updatedAt || a.createdAt || '');
+  });
+  if(q){
+    list = list.filter(function(r){
+      return [r.caseId, r.number, r.found, VERDICTS[r.verdict] || '']
+        .join(' ').toLowerCase().indexOf(q) !== -1;
+    });
+  }
+  if(!list.length){
+    var p = document.createElement('p');
+    p.className = 'empty';
+    p.textContent = state.records.length ? 'مفيش حالة مطابقة للبحث.' : 'لسه مفيش حالات مسجلة.';
+    box.appendChild(p);
+    return;
+  }
+  list.forEach(function(r){
+    var el = document.createElement('div');
+    el.className = 'rec';
+
+    var top = document.createElement('div');
+    top.className = 'top';
+    var cid = document.createElement('span'); cid.className = 'cid'; cid.textContent = r.caseId || '—';
+    var badge = document.createElement('span');
+    badge.className = 'badge ' + (VERDICTS[r.verdict] ? r.verdict : 'none');
+    badge.textContent = VERDICTS[r.verdict] || '—';
+    top.appendChild(cid); top.appendChild(badge);
+
+    var num = document.createElement('div'); num.className = 'num'; num.textContent = r.number || '';
+    var meta = document.createElement('div'); meta.className = 'meta'; meta.textContent = r.date || '';
+    var found = document.createElement('p'); found.className = 'found'; found.textContent = r.found || '';
+
+    var row = document.createElement('div');
+    row.className = 'row';
+    var edit = document.createElement('button');
+    edit.type = 'button'; edit.className = 'btn sm ghost'; edit.textContent = 'تعديل';
+    edit.addEventListener('click', function(){ startEdit(r.id); });
+    var del = document.createElement('button');
+    del.type = 'button'; del.className = 'btn sm danger'; del.textContent = 'مسح';
+    del.addEventListener('click', function(){ removeRecord(r.id); });
+    row.appendChild(edit); row.appendChild(del);
+
+    el.appendChild(top); el.appendChild(num);
+    if(r.date) el.appendChild(meta);
+    if(r.found) el.appendChild(found);
+    el.appendChild(row);
+    box.appendChild(el);
+  });
+}
+
+/* ---------- record actions ---------- */
+function startEdit(id){
+  var r = state.records.filter(function(x){ return x.id === id; })[0];
+  if(!r) return;
+  state.editing = id;
+  $('caseId').value = r.caseId || '';
+  $('recNum').value = r.number || '';
+  $('recDate').value = r.date || todayISO();
+  $('recFound').value = r.found || '';
+  $('recVerdict').value = r.verdict || 'none';
+  $('formTitle').textContent = 'تعديل حالة';
+  $('saveRec').textContent = 'حفظ التعديل';
+  $('cancelEdit').style.display = '';
+  hideMsg('formMsg');
+  $('recordCard').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function resetForm(){
+  state.editing = null;
+  $('caseId').value = nextCaseId();
+  $('recNum').value = state.cur ? state.cur.local : '';
+  $('recDate').value = todayISO();
+  $('recFound').value = '';
+  $('recVerdict').value = 'none';
+  $('formTitle').textContent = 'تسجيل نتيجة بحث';
+  $('saveRec').textContent = 'حفظ الحالة';
+  $('cancelEdit').style.display = 'none';
+  hideMsg('formMsg');
+}
+
+function saveRecord(){
+  var parsed = parseNumber($('recNum').value);
+  if(!parsed){
+    showMsg('formMsg', 'اكتب الرقم الأول عشان أقدر أحفظ الحالة.', false);
+    return;
+  }
+  var found = $('recFound').value.trim();
+  var verdict = $('recVerdict').value;
+  if(!found && verdict !== 'none'){
+    showMsg('formMsg', 'اكتب اللي لقيته، أو خلّي التقييم «مفيش نتايج».', false);
+    return;
+  }
+  var now = new Date().toISOString();
+  if(state.editing){
+    state.records = state.records.map(function(r){
+      if(r.id !== state.editing) return r;
+      return { id:r.id, caseId:$('caseId').value.trim() || r.caseId, number:parsed.local,
+               date:$('recDate').value || todayISO(), found:found, verdict:verdict,
+               createdAt:r.createdAt, updatedAt:now };
+    });
+  } else {
+    state.records.push({
+      id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+      caseId: $('caseId').value.trim() || nextCaseId(),
+      number: parsed.local,
+      date: $('recDate').value || todayISO(),
+      found: found, verdict: verdict,
+      createdAt: now, updatedAt: now
+    });
+  }
+  if(!persist()){
+    showMsg('formMsg', 'مش قادر أحفظ على الموبايل. يمكن التخزين مقفول في المتصفح.', false);
+    return;
+  }
+  resetForm();
+  renderRecords();
+  showMsg('formMsg', state.editing ? 'اتحفظ.' : 'اتحفظت الحالة.', true);
+}
+
+function removeRecord(id){
+  var r = state.records.filter(function(x){ return x.id === id; })[0];
+  if(!r) return;
+  if(!window.confirm('تمسح الحالة ' + (r.caseId || '') + '؟ مش هترجع.')) return;
+  state.records = state.records.filter(function(x){ return x.id !== id; });
+  persist();
+  if(state.editing === id) resetForm();
+  renderRecords();
+}
+
+/* ---------- open all ---------- */
+function bulkLinks(){
+  if(!state.cur) return [];
+  var c = state.cur, out = [];
+  function add(name, url){ out.push({ name:name, url:url }); }
+  add('جوجل', google('"' + c.local + '"'));
+  add('تروكولر', 'https://www.truecaller.com/search/eg/' + c.bare);
+  add('واتساب', 'https://wa.me/' + c.bare);
+  add('فيسبوك', 'https://www.facebook.com/search/top?q=' + encodeURIComponent(c.local));
+  add('خرائط جوجل', 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.local));
+  return out;
+}
+
+function openAll(){
+  var msg = $('openAllMsg');
+  if(!state.cur){
+    showMsg(msg, 'اكتب الرقم الأول.', false);
+    return;
+  }
+  var links = bulkLinks(), opened = 0;
+  links.forEach(function(l){
+    var w = null;
+    try{ w = window.open(l.url, '_blank'); }catch(e){ w = null; }
+    if(w && !w.closed) opened++;
+  });
+  if(opened === links.length){
+    showMsg(msg, 'فتحت ' + opened + ' تبويبات. اسحب بينهم من شريط التبويبات فوق.', true);
+  } else if(opened > 0){
+    showMsg(msg, 'فتحت ' + opened + ' من ' + links.length + ' تبويبات. المتصفح منع الباقي. للسماح: اضغط أيقونة القفل جنب العنوان ← النوافذ المنبثقة ← السماح، وبعدها جرّب تاني. أو افتحهم واحد واحد من «روابط البحث» تحت.', false);
+  } else {
+    showMsg(msg, 'المتصفح منع فتح التبويبات. اضغط «افتح الكل» تاني واختار «السماح» لو ظهرلك، أو افتحهم واحد واحد من «روابط البحث» تحت.', false);
+  }
+}
+
+/* ---------- backup ---------- */
+function exportBackup(){
+  var payload = { app:'raqm-search', version:1, exportedAt:new Date().toISOString(), records:state.records };
+  var blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'raqm-backup-' + todayISO().replace(/-/g,'') + '.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  showMsg('backupMsg', 'نزلت نسخة فيها ' + state.records.length + ' حالة. خزّنها بره الموبايل.', true);
+}
+
+function importBackup(file){
+  var reader = new FileReader();
+  reader.onload = function(){
+    var data;
+    try{ data = JSON.parse(String(reader.result)); }catch(e){ showMsg('backupMsg','الملف مش نسخة صالحة.',false); return; }
+    var incoming = Array.isArray(data) ? data : (data && Array.isArray(data.records) ? data.records : null);
+    if(!incoming){ showMsg('backupMsg','الملف مش نسخة صالحة.',false); return; }
+    var byId = {};
+    state.records.forEach(function(r){ byId[r.id] = r; });
+    var added = 0, updated = 0;
+    incoming.forEach(function(r){
+      if(!r || typeof r !== 'object') return;
+      var id = r.id || ('r' + Math.random().toString(36).slice(2,10));
+      var rec = {
+        id: id, caseId: String(r.caseId || ''), number: String(r.number || ''),
+        date: String(r.date || ''), found: String(r.found || ''),
+        verdict: VERDICTS[r.verdict] ? r.verdict : 'none',
+        createdAt: r.createdAt || new Date().toISOString(),
+        updatedAt: r.updatedAt || new Date().toISOString()
+      };
+      if(byId[id]){ updated++; } else { added++; }
+      byId[id] = rec;
+    });
+    state.records = Object.keys(byId).map(function(k){ return byId[k]; });
+    persist();
+    renderRecords(); resetForm();
+    showMsg('backupMsg', 'اتضاف ' + added + ' حالة، واتحدث ' + updated + '.', true);
+  };
+  reader.onerror = function(){ showMsg('backupMsg','مش قادر أقرا الملف.',false); };
+  reader.readAsText(file);
+}
+
+/* ---------- wiring ---------- */
+function setNumber(raw){
+  state.cur = parseNumber(raw);
+  renderNumber(); renderLegend(); renderTargets();
+  if(!state.editing) $('recNum').value = state.cur ? state.cur.local : '';
+  hideMsg('openAllMsg');
+}
+
+function init(){
+  state.records = loadRecords();
+
+  $('num').addEventListener('input', function(){ setNumber(this.value); });
+  $('clearNum').addEventListener('click', function(){ $('num').value = ''; setNumber(''); $('num').focus(); });
+  $('copyNum').addEventListener('click', function(){
+    if(!state.cur){ showMsg('numMsg','اكتب الرقم الأول.', false); return; }
+    copyText(state.cur.local, 'اتنسخ: ' + state.cur.local);
+  });
+  $('openAll').addEventListener('click', openAll);
+  $('saveRec').addEventListener('click', saveRecord);
+  $('cancelEdit').addEventListener('click', function(){ resetForm(); });
+  $('search').addEventListener('input', renderRecords);
+  $('exportBtn').addEventListener('click', exportBackup);
+  $('importBtn').addEventListener('click', function(){ $('importFile').click(); });
+  $('importFile').addEventListener('change', function(){
+    if(this.files && this.files[0]) importBackup(this.files[0]);
+    this.value = '';
+  });
+
+  resetForm();
+  setNumber('');
+  renderRecords();
+}
+
+window.__wb = {
+  parseNumber: parseNumber, buildLinks: buildLinks, bulkLinks: bulkLinks,
+  state: state, setNumber: setNumber, renderRecords: renderRecords,
+  saveRecord: saveRecord, openAll: openAll, nextCaseId: nextCaseId
+};
+
+if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
+
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+})();
+</script>
+</body>
+</html>
