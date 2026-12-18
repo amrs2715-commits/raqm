@@ -40,6 +40,17 @@ header .sub{font-size:12.5px;color:var(--muted);margin-top:1px}
   -webkit-appearance:none; appearance:none;
 }
 #num:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(13,74,58,.13)}
+.searchrow{display:flex;gap:8px;align-items:stretch}
+.searchrow #num{flex:1 1 auto;min-width:0}
+#go{
+  flex:0 0 auto; min-height:62px; padding:0 20px;
+  font:inherit; font-size:19px; font-weight:700; color:var(--cream);
+  background:var(--green); border:0; border-radius:16px;
+  -webkit-tap-highlight-color:transparent; cursor:pointer;
+}
+#go:active{background:#0a3a2d}
+#go:disabled{opacity:.55}
+.snote{font-size:12.5px;color:var(--muted);margin:7px 3px 0;line-height:1.5}
 #numMsg{font-size:13px;color:var(--muted);margin:6px 3px 0;min-height:18px}
 #numMsg.warn{color:var(--amber);background:var(--amber-bg);border:1px solid #ecd8a8;border-radius:10px;padding:7px 9px}
 
@@ -116,7 +127,11 @@ details#srcBox summary:before{content:"\25BE  "; font-size:12px}
     </div>
   </header>
 
-  <input id="num" type="text" inputmode="tel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="01012345678" aria-label="رقم الموبايل">
+  <div class="searchrow">
+    <input id="num" type="text" inputmode="tel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="01012345678" aria-label="رقم الموبايل">
+    <button id="go" type="button">ابحث</button>
+  </div>
+  <p class="snote">الرقم بيتبعت لمزوّد بحث على النت عشان يجيب النتايج.</p>
 
   <div id="numMsg"></div>
   <div id="quota">كل بحث بيعمل <b>8 عمليات بحث</b> — واحدة لكل منصة. الخطة المجانية حوالي <b>1000 عملية في الشهر</b>، يعني حوالي 125 بحث. النتايج بتتحفظ على الموبايل، فلو بحثت نفس الرقم تاني مش بتاخد ولا عملية.</div>
@@ -139,8 +154,7 @@ details#srcBox summary:before{content:"\25BE  "; font-size:12px}
 (function(){
 'use strict';
 
-var API = 'https://api.tavily.com/search';
-var KEY = 'tvly-ffl7K-OwLnLeHwb35D2TZnzbTOtQag6BxMLmsisz2SVmGr0y';
+var PROXY = 'https://raqm-proxy.amrs2715.workers.dev/search';
 var CACHE_KEY = 'raqm_plat_v1';
 var CACHE_TTL = 7 * 24 * 60 * 60 * 1000;
 var MAX_SHOW = 5;
@@ -255,9 +269,9 @@ function searchOne(p, c){
   var body = { query: c.local, include_domains: p.dom, max_results: 8, search_depth: 'basic' };
   var ctl = null, timer = null;
   try{ ctl = new AbortController(); timer = setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, 20000); }catch(e){ ctl = null; }
-  return fetch(API, {
+  return fetch(PROXY, {
     method:'POST',
-    headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + KEY },
+    headers:{ 'Content-Type':'application/json' },
     body: JSON.stringify(body),
     signal: ctl ? ctl.signal : undefined
   }).then(function(res){
@@ -378,6 +392,7 @@ function tally(plat){
 function finish(c, plat){
   state.cache[c.local] = { t: new Date().getTime(), p: plat };
   saveCache();
+  $('go').disabled = false;
   var t = tally(plat);
   if(t.yes){
     setStatus('خلصنا: ' + t.yes + ' نتيجة فيها الرقم على ' + t.platWith + ' منصة. البحث ده استخدم ' + PLATS.length + ' عمليات بحث.', '');
@@ -388,6 +403,7 @@ function finish(c, plat){
 
 function renderCached(c, hit){
   state.run++;
+  $('go').disabled = false;
   buildGroups(c);
   for(var i = 0; i < PLATS.length; i++){
     var p = PLATS[i];
@@ -452,30 +468,33 @@ function renderRows(){
   }
 }
 
+/* typing never sends anything: it only prepares the number. */
 function onInput(){
   var raw = $('num').value;
   var p = parseNumber(raw);
   state.cur = p;
   renderNumber();
   renderRows();
-  if(state.timer){ clearTimeout(state.timer); state.timer = null; }
+  state.run++;
+  state.lastQ = '';
+  clearNode($('results'));
+  $('go').disabled = false;
   var d = digitsOf(raw);
-  if(!d){
-    state.run++;
-    clearNode($('results'));
-    setStatus('اكتب رقم الموبايل والنتايج هتظهر هنا، منصة منصة.', '');
-    return;
-  }
-  if(d.length < 8){
-    state.run++;
-    clearNode($('results'));
-    setStatus('كمّل الرقم…', '');
-    return;
-  }
-  if(!p) return;
-  if(p.local === state.lastQ && $('results').firstChild) return;
-  setStatus('بيدور…', 'load');
-  state.timer = setTimeout(function(){ doSearch(p); }, 700);
+  if(!d){ setStatus('اكتب رقم الموبايل ودوس «ابحث».', ''); return; }
+  if(d.length < 8){ setStatus('كمّل الرقم…', ''); return; }
+  setStatus('دوس «ابحث» عشان تجيب النتايج.', '');
+}
+
+/* the only thing that sends the number anywhere. */
+function runSearch(){
+  var raw = $('num').value;
+  var p = parseNumber(raw);
+  state.cur = p;
+  renderNumber();
+  renderRows();
+  if(!p || digitsOf(raw).length < 8){ setStatus('اكتب رقم الموبايل الأول، وبعدها دوس «ابحث».', ''); return; }
+  $('go').disabled = true;
+  doSearch(p);
 }
 
 function openAll(){
@@ -507,6 +526,10 @@ function openAll(){
 function init(){
   loadCache();
   $('num').addEventListener('input', onInput);
+  $('num').addEventListener('keydown', function(e){
+    if(e.key === 'Enter' || e.keyCode === 13){ e.preventDefault(); runSearch(); }
+  });
+  $('go').addEventListener('click', runSearch);
   $('openAll').addEventListener('click', openAll);
   $('retry').addEventListener('click', function(){
     var c = state.cur;
@@ -514,7 +537,7 @@ function init(){
     try{ delete state.cache[c.local]; saveCache(); }catch(e){}
     doSearch(c);
   });
-  setStatus('اكتب رقم الموبايل والنتايج هتظهر هنا، منصة منصة.', '');
+  setStatus('اكتب رقم الموبايل ودوس «ابحث».', '');
 }
 
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
