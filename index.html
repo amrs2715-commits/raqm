@@ -88,6 +88,17 @@ details#srcBox summary:before{content:"\25BE  "; font-size:12px}
 .row:active{background:var(--green-soft)}
 .row .go{color:var(--green);font-size:16px;font-weight:700;opacity:.75}
 .foot{text-align:center;color:var(--muted);font-size:12px;margin:18px 4px 0;line-height:1.6}
+#quota{font-size:12px;color:var(--muted);margin:8px 3px 0;line-height:1.55}
+#quota b{color:var(--green);font-weight:700}
+.pgroup{margin-top:18px}
+.phead{display:flex;align-items:center;gap:8px;margin:0 3px 4px;font-size:16.5px;font-weight:700;line-height:1.3}
+.phead .badge{font-size:11.5px;font-weight:700;color:var(--green);background:var(--green-soft);border:1px solid var(--line-2);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.phead .badge.none{color:var(--muted);background:#f1ece0;border-color:var(--line)}
+.phead .badge.wait{color:var(--muted);background:#f1ece0;border-color:var(--line)}
+.pempty{font-size:13.5px;color:var(--muted);margin:2px 3px 0;padding:10px 12px;background:var(--card);border:1px dashed var(--line);border-radius:12px}
+.pnote{font-size:12px;color:var(--amber);margin:6px 3px 0;line-height:1.5}
+.res.soft{opacity:.6}
+.res .tag{display:inline-block;font-size:11px;font-weight:700;color:var(--amber);background:var(--amber-bg);border:1px solid #ecd8a8;border-radius:999px;padding:1px 7px;margin-top:6px}
 </style>
 </head>
 <body>
@@ -101,13 +112,15 @@ details#srcBox summary:before{content:"\25BE  "; font-size:12px}
     </svg>
     <div>
       <h1>البحث بالرقم</h1>
-      <div class="sub">اكتب الرقم والنتايج تظهر تحت</div>
+      <div class="sub">الرقم في السوشيال، منصة منصة</div>
     </div>
   </header>
 
   <input id="num" type="text" inputmode="tel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="01012345678" aria-label="رقم الموبايل">
 
   <div id="numMsg"></div>
+  <div id="quota">كل بحث بيعمل <b>8 عمليات بحث</b> — واحدة لكل منصة. الخطة المجانية حوالي <b>1000 عملية في الشهر</b>، يعني حوالي 125 بحث. النتايج بتتحفظ على الموبايل، فلو بحثت نفس الرقم تاني مش بتاخد ولا عملية.</div>
+
   <div id="status" role="status" aria-live="polite"></div>
   <button id="retry" type="button">جرب تاني</button>
 
@@ -122,18 +135,30 @@ details#srcBox summary:before{content:"\25BE  "; font-size:12px}
 
   <p class="foot">الرقم بيتبعت لمحرك بحث على النت عشان يجيب النتايج. مفيش تتبع، والنتايج بتتخزن على جهازك بس.</p>
 </div>
-
 <script>
 (function(){
 'use strict';
 
 var API = 'https://api.tavily.com/search';
 var KEY = 'tvly-ffl7K-OwLnLeHwb35D2TZnzbTOtQag6BxMLmsisz2SVmGr0y';
-var CACHE_KEY = 'raqm_results_v1';
+var CACHE_KEY = 'raqm_plat_v1';
 var CACHE_TTL = 7 * 24 * 60 * 60 * 1000;
+var MAX_SHOW = 5;
 
 var $ = function(id){ return document.getElementById(id); };
-var state = { cur:null, timer:null, cache:{}, busy:false, lastQ:'' };
+
+var PLATS = [
+  { id:'facebook',  name:'فيسبوك',      dom:['facebook.com'] },
+  { id:'instagram', name:'انستجرام',    dom:['instagram.com'] },
+  { id:'tiktok',    name:'تيك توك',     dom:['tiktok.com'] },
+  { id:'linkedin',  name:'لينكد إن',    dom:['linkedin.com'] },
+  { id:'x',         name:'X (تويتر)',   dom:['x.com','twitter.com'] },
+  { id:'youtube',   name:'يوتيوب',      dom:['youtube.com','youtu.be'] },
+  { id:'olx',       name:'أوليكس',      dom:['olx.com.eg'] },
+  { id:'dubizzle',  name:'دوبيزل',      dom:['dubizzle.com.eg'] }
+];
+
+var state = { cur:null, timer:null, cache:{}, run:0, lastQ:'', groups:{}, done:0 };
 
 function toAsciiDigits(s){
   return String(s == null ? '' : s)
@@ -155,13 +180,35 @@ function parseNumber(raw){
   else if(d.length >= 8) local = d;
   if(!local) return null;
   var bare = (local.indexOf('0') !== 0 && local.indexOf('20') === 0) ? local : '20' + local.replace(/^0+/, '');
-  return {
-    local: local,
-    intl: '+' + bare,
-    bare: bare,
-    digits: d,
-    valid: /^01[0125][0-9]{8}$/.test(local)
-  };
+  var forms = [];
+  [local, bare, local.replace(/^0+/, '')].forEach(function(f){
+    if(f && f.length >= 9 && forms.indexOf(f) === -1) forms.push(f);
+  });
+  return { local:local, intl:'+' + bare, bare:bare, forms:forms, digits:d,
+           valid:/^01[0125][0-9]{8}$/.test(local) };
+}
+
+function norm(s){ return toAsciiDigits(s).replace(/\D+/g, ''); }
+
+function mentions(r, c){
+  var url = String(r.url || '');
+  try{ url = decodeURIComponent(url); }catch(e){}
+  var hay = norm(String(r.title || '') + ' ' + String(r.content || '') + ' ' + url);
+  for(var i = 0; i < c.forms.length; i++){
+    if(hay.indexOf(c.forms[i]) !== -1) return true;
+  }
+  return false;
+}
+
+function hostOk(url, doms){
+  var m = String(url).match(/^https?:\/\/([^\/?#:]+)/i);
+  if(!m) return false;
+  var h = m[1].toLowerCase().replace(/^www\./, '');
+  for(var i = 0; i < doms.length; i++){
+    var d = doms[i];
+    if(h === d || h.slice(-(d.length + 1)) === '.' + d) return true;
+  }
+  return false;
 }
 
 function google(q){ return 'https://www.google.com/search?q=' + encodeURIComponent(q); }
@@ -189,40 +236,9 @@ function setStatus(text, kind){
   s.className = kind || '';
   $('retry').style.display = (kind === 'err') ? 'block' : 'none';
 }
+function clearNode(n){ while(n.firstChild) n.removeChild(n.firstChild); }
 
-function clearResults(){
-  var box = $('results');
-  while(box.firstChild) box.removeChild(box.firstChild);
-}
-
-function hostOf(url){
-  var m = String(url).match(/^https?:\/\/([^\/?#]+)/i);
-  return m ? m[1].replace(/^www\./i, '') : String(url);
-}
-
-function renderResults(items){
-  clearResults();
-  var box = $('results');
-  if(!items.length){ setStatus('مفيش نتايج للرقم ده. جرب رقم تاني.', ''); return; }
-  setStatus(items.length + ' نتيجة', '');
-  for(var i = 0; i < items.length; i++){
-    var it = items[i];
-    var a = document.createElement('a');
-    a.className = 'res';
-    a.href = it.u;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    var t = document.createElement('span');
-    t.className = 'rt'; t.textContent = it.t;
-    var u = document.createElement('span');
-    u.className = 'ru'; u.textContent = hostOf(it.u);
-    var s = document.createElement('span');
-    s.className = 'rs'; s.textContent = it.s;
-    a.appendChild(t); a.appendChild(u); a.appendChild(s);
-    box.appendChild(a);
-  }
-}
-
+/* ---------- cache ---------- */
 function loadCache(){
   try{
     var raw = window.localStorage.getItem(CACHE_KEY);
@@ -234,81 +250,192 @@ function saveCache(){
   try{ window.localStorage.setItem(CACHE_KEY, JSON.stringify(state.cache)); }catch(e){}
 }
 
-function showError(msg){
-  clearResults();
-  setStatus(msg, 'err');
+/* ---------- per-platform search ---------- */
+function searchOne(p, c){
+  var body = { query: c.local, include_domains: p.dom, max_results: 8, search_depth: 'basic' };
+  var ctl = null, timer = null;
+  try{ ctl = new AbortController(); timer = setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, 20000); }catch(e){ ctl = null; }
+  return fetch(API, {
+    method:'POST',
+    headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + KEY },
+    body: JSON.stringify(body),
+    signal: ctl ? ctl.signal : undefined
+  }).then(function(res){
+    if(timer) clearTimeout(timer);
+    if(!res.ok) throw new Error('http' + res.status);
+    return res.json();
+  }).then(function(d){
+    var out = [], seen = {};
+    var list = (d && d.results) ? d.results : [];
+    for(var i = 0; i < list.length; i++){
+      var r = list[i];
+      if(!r || !r.url) continue;
+      if(!hostOk(r.url, p.dom)) continue;
+      if(seen[r.url]) continue;
+      seen[r.url] = 1;
+      out.push({
+        t: String(r.title || r.url),
+        u: String(r.url),
+        s: String(r.content || '').replace(/\s+/g, ' ').slice(0, 240),
+        m: mentions(r, c)
+      });
+    }
+    return out;
+  });
 }
 
-function doSearch(q){
-  var hit = state.cache[q];
-  if(hit && hit.t && (new Date().getTime() - hit.t) < CACHE_TTL && hit.items && hit.items.length){
-    renderResults(hit.items);
+/* ---------- rendering ---------- */
+function hostOf(url){
+  var m = String(url).match(/^https?:\/\/([^\/?#]+)/i);
+  return m ? m[1].replace(/^www\./i, '') : String(url);
+}
+
+function card(it, soft){
+  var a = document.createElement('a');
+  a.className = 'res' + (soft ? ' soft' : '');
+  a.href = it.u;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  var t = document.createElement('span'); t.className = 'rt'; t.textContent = it.t;
+  var u = document.createElement('span'); u.className = 'ru'; u.textContent = hostOf(it.u);
+  a.appendChild(t); a.appendChild(u);
+  if(it.s){ var s = document.createElement('span'); s.className = 'rs'; s.textContent = it.s; a.appendChild(s); }
+  if(soft){ var g = document.createElement('span'); g.className = 'tag'; g.textContent = 'مش متأكد إن الرقم فيه'; a.appendChild(g); }
+  return a;
+}
+
+function buildGroups(c){
+  var box = $('results');
+  clearNode(box);
+  state.groups = {};
+  state.done = 0;
+  for(var i = 0; i < PLATS.length; i++){
+    var p = PLATS[i];
+    var sec = document.createElement('section'); sec.className = 'pgroup';
+    var h = document.createElement('h2'); h.className = 'phead';
+    var nm = document.createElement('span'); nm.textContent = p.name;
+    var bd = document.createElement('span'); bd.className = 'badge wait'; bd.textContent = 'بيدور…';
+    h.appendChild(nm); h.appendChild(bd);
+    var body = document.createElement('div'); body.className = 'pbody';
+    var pe = document.createElement('div'); pe.className = 'pempty'; pe.textContent = 'بيدور…';
+    body.appendChild(pe);
+    sec.appendChild(h); sec.appendChild(body);
+    box.appendChild(sec);
+    state.groups[p.id] = { badge: bd, body: body };
+  }
+}
+
+function fillGroup(p, items, err){
+  var g = state.groups[p.id];
+  if(!g) return;
+  clearNode(g.body);
+  if(err){
+    g.badge.className = 'badge none'; g.badge.textContent = 'مش متاح دلوقتي';
+    var e = document.createElement('div'); e.className = 'pempty';
+    e.textContent = 'مش عارف أجيب نتايج من هنا. جرب «جرب تاني»، أو افتح البحث بنفسك من تحت.';
+    g.body.appendChild(e);
     return;
   }
-  state.busy = true;
-  state.lastQ = q;
-  clearResults();
-  setStatus('بيدور…', 'load');
-  var xhr = new XMLHttpRequest();
-  var finished = false;
-  function done(fn, arg){ if(finished) return; finished = true; state.busy = false; fn(arg); }
-  try{
-    xhr.open('POST', API, true);
-    xhr.setRequestHeader('Content-Type', 'application/json');
-    xhr.setRequestHeader('Authorization', 'Bearer ' + KEY);
-    xhr.timeout = 15000;
-    xhr.onreadystatechange = function(){
-      if(xhr.readyState !== 4) return;
-      if(xhr.status === 200){
-        var data = null;
-        try{ data = JSON.parse(xhr.responseText); }catch(e){ data = null; }
-        if(!data || !data.results){ done(showError, 'مش قادر أقرا نتيجة البحث. جرب تاني.'); return; }
-        var items = [], i, r;
-        for(i = 0; i < data.results.length && items.length < 10; i++){
-          r = data.results[i];
-          if(!r || !r.url) continue;
-          items.push({
-            t: String(r.title || r.url),
-            u: String(r.url),
-            s: String(r.content || '').replace(/\s+/g, ' ').slice(0, 220)
-          });
-        }
-        state.cache[q] = { t: new Date().getTime(), items: items };
-        saveCache();
-        done(renderResults, items);
-      } else if(xhr.status === 0){
-        done(showError, 'مفيش اتصال بالنت. اتأكد من الشبكة وجرب تاني.');
-      } else if(xhr.status === 429){
-        done(showError, 'البحث مشغول دلوقتي. استنى شوية وجرب تاني.');
-      } else {
-        done(showError, 'البحث مش شغال دلوقتي. جرب تاني بعد شوية.');
-      }
-    };
-    xhr.ontimeout = function(){ done(showError, 'البحث خد وقت طويل. جرب تاني.'); };
-    xhr.onerror = function(){ done(showError, 'مفيش اتصال بالبحث. جرب تاني.'); };
-    xhr.send(JSON.stringify({ query: q, max_results: 10, search_depth: 'basic' }));
-  }catch(e){
-    done(showError, 'المتصفح منع البحث. جرب تاني.');
+  if(!items || !items.length){
+    g.badge.className = 'badge none'; g.badge.textContent = 'مفيش نتايج';
+    var z = document.createElement('div'); z.className = 'pempty'; z.textContent = 'مفيش نتايج';
+    g.body.appendChild(z);
+    return;
+  }
+  var yes = [], maybe = [], i;
+  for(i = 0; i < items.length; i++){ (items[i].m ? yes : maybe).push(items[i]); }
+  if(yes.length){
+    g.badge.className = 'badge';
+    g.badge.textContent = yes.length + ' نتيجة فيها الرقم';
+    for(i = 0; i < yes.length && i < MAX_SHOW; i++) g.body.appendChild(card(yes[i], false));
+    if(maybe.length){
+      var d = document.createElement('div'); d.className = 'pnote';
+      d.textContent = 'فيه كمان ' + maybe.length + ' نتيجة من غير الرقم (مش متأكدين إنها ليه):';
+      g.body.appendChild(d);
+      for(i = 0; i < maybe.length && i < 2; i++) g.body.appendChild(card(maybe[i], true));
+    }
+  } else {
+    g.badge.className = 'badge none'; g.badge.textContent = 'مفيش نتايج فيها الرقم';
+    var n = document.createElement('div'); n.className = 'pnote';
+    n.textContent = 'المنصة دي رجّعت نتايج بس مفيش فيها الرقم نفسه. دي أقربها:';
+    g.body.appendChild(n);
+    for(i = 0; i < maybe.length && i < 3; i++) g.body.appendChild(card(maybe[i], true));
   }
 }
 
+function tally(plat){
+  var yes = 0, platWith = 0, k;
+  for(k in plat){
+    if(!plat[k]) continue;
+    var c = 0;
+    for(var i = 0; i < plat[k].length; i++) if(plat[k][i].m) c++;
+    if(c) platWith++;
+    yes += c;
+  }
+  return { yes: yes, platWith: platWith };
+}
+
+function finish(c, plat){
+  state.cache[c.local] = { t: new Date().getTime(), p: plat };
+  saveCache();
+  var t = tally(plat);
+  if(t.yes){
+    setStatus('خلصنا: ' + t.yes + ' نتيجة فيها الرقم على ' + t.platWith + ' منصة. البحث ده استخدم ' + PLATS.length + ' عمليات بحث.', '');
+  } else {
+    setStatus('خلصنا: مفيش نتايج مؤكدة للرقم ده في الـ' + PLATS.length + ' منصات. البحث ده استخدم ' + PLATS.length + ' عمليات بحث.', '');
+  }
+}
+
+function renderCached(c, hit){
+  state.run++;
+  buildGroups(c);
+  for(var i = 0; i < PLATS.length; i++){
+    var p = PLATS[i];
+    var items = hit.p ? hit.p[p.id] : null;
+    fillGroup(p, items, items === null ? 'err' : null);
+  }
+  var t = tally(hit.p || {});
+  setStatus('النتايج دي محفوظة على الموبايل — البحث ده مش بياخد ولا عملية. (' + t.yes + ' نتيجة فيها الرقم)', '');
+}
+
+function doSearch(c){
+  var hit = state.cache[c.local];
+  if(hit && hit.t && (new Date().getTime() - hit.t) < CACHE_TTL && hit.p){ renderCached(c, hit); return; }
+  var run = ++state.run;
+  state.lastQ = c.local;
+  buildGroups(c);
+  setStatus('بيدور في ' + PLATS.length + ' منصات… (0/' + PLATS.length + ')', 'load');
+  var plat = {};
+  for(var i = 0; i < PLATS.length; i++){
+    (function(p){
+      searchOne(p, c).then(function(items){
+        plat[p.id] = items;
+      }).catch(function(){
+        plat[p.id] = null;
+      }).then(function(){
+        if(run !== state.run) return;
+        state.done++;
+        if(plat[p.id] === null) fillGroup(p, [], 'err');
+        else fillGroup(p, plat[p.id], null);
+        setStatus('بيدور في ' + PLATS.length + ' منصات… (' + state.done + '/' + PLATS.length + ')', 'load');
+        if(state.done === PLATS.length) finish(c, plat);
+      });
+    })(PLATS[i]);
+  }
+}
+
+/* ---------- number box ---------- */
 function renderNumber(){
   var msg = $('numMsg'), c = state.cur;
-  if(!c){
-    msg.className = '';
-    msg.textContent = '';
-  } else if(c.valid){
-    msg.className = '';
-    msg.textContent = 'الرقم: ' + iso(c.local);
-  } else {
-    msg.className = 'warn';
-    msg.textContent = 'الرقم مش شكله رقم موبايل مصري (010/011/012/015 و١١ رقم). هدوّر عليه زي ما هو.';
-  }
+  if(!c){ msg.className = ''; msg.textContent = ''; return; }
+  if(c.valid){ msg.className = ''; msg.textContent = 'الرقم: ' + iso(c.local); return; }
+  msg.className = 'warn';
+  msg.textContent = 'الرقم مش شكله رقم موبايل مصري (010/011/012/015 و١١ رقم). هدوّر عليه زي ما هو.';
 }
 
 function renderRows(){
   var box = $('rows'), c = state.cur;
-  while(box.firstChild) box.removeChild(box.firstChild);
+  clearNode(box);
   $('srcBox').hidden = !c;
   if(!c) return;
   for(var i = 0; i < SOURCES.length; i++){
@@ -318,11 +445,8 @@ function renderRows(){
     a.href = s.url(c);
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
-    var nm = document.createElement('span');
-    nm.textContent = s.name;
-    var go = document.createElement('span');
-    go.className = 'go';
-    go.textContent = '\u2197';
+    var nm = document.createElement('span'); nm.textContent = s.name;
+    var go = document.createElement('span'); go.className = 'go'; go.textContent = '\u2197';
     a.appendChild(nm); a.appendChild(go);
     box.appendChild(a);
   }
@@ -337,28 +461,26 @@ function onInput(){
   if(state.timer){ clearTimeout(state.timer); state.timer = null; }
   var d = digitsOf(raw);
   if(!d){
-    clearResults();
-    setStatus('اكتب رقم الموبايل والنتايج هتظهر هنا.', '');
+    state.run++;
+    clearNode($('results'));
+    setStatus('اكتب رقم الموبايل والنتايج هتظهر هنا، منصة منصة.', '');
     return;
   }
   if(d.length < 8){
-    clearResults();
+    state.run++;
+    clearNode($('results'));
     setStatus('كمّل الرقم…', '');
     return;
   }
-  var q = p ? p.local : d;
-  if(q === state.lastQ && $('results').firstChild) return;
+  if(!p) return;
+  if(p.local === state.lastQ && $('results').firstChild) return;
   setStatus('بيدور…', 'load');
-  state.timer = setTimeout(function(){ doSearch(q); }, 700);
+  state.timer = setTimeout(function(){ doSearch(p); }, 700);
 }
 
 function openAll(){
   var m = $('openAllMsg');
-  if(!state.cur){
-    m.style.display = 'block'; m.className = '';
-    m.textContent = 'اكتب الرقم الأول.';
-    return;
-  }
+  if(!state.cur){ m.style.display = 'block'; m.className = ''; m.textContent = 'اكتب الرقم الأول.'; return; }
   var links = [], i;
   for(i = 0; i < SOURCES.length; i++){
     if(BULK.indexOf(SOURCES[i].name) !== -1) links.push(SOURCES[i].url(state.cur));
@@ -387,22 +509,17 @@ function init(){
   $('num').addEventListener('input', onInput);
   $('openAll').addEventListener('click', openAll);
   $('retry').addEventListener('click', function(){
-    var q = state.lastQ;
-    if(!q){ onInput(); return; }
-    state.cache[q] = null;
-    doSearch(q);
+    var c = state.cur;
+    if(!c){ onInput(); return; }
+    try{ delete state.cache[c.local]; saveCache(); }catch(e){}
+    doSearch(c);
   });
-  setStatus('اكتب رقم الموبايل والنتايج هتظهر هنا.', '');
+  setStatus('اكتب رقم الموبايل والنتايج هتظهر هنا، منصة منصة.', '');
 }
 
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();
 
-if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
-  window.addEventListener('load', function(){
-    try{ navigator.serviceWorker.register('sw.js'); }catch(e){}
-  });
-}
 })();
 </script>
 </body>

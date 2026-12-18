@@ -1,0 +1,34 @@
+<body>
+<div class="wrap">
+
+  <header>
+    <svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="24" cy="24" r="21" fill="none" stroke="#0d4a3a" stroke-width="1.5" opacity=".35"/>
+      <path d="M30.6 9.4a15.6 15.6 0 1 0 8.2 20.5A12.6 12.6 0 0 1 30.6 9.4z" fill="#0d4a3a"/>
+      <circle cx="37.4" cy="13.2" r="2.1" fill="#0d4a3a"/>
+    </svg>
+    <div>
+      <h1>البحث بالرقم</h1>
+      <div class="sub">الرقم في السوشيال، منصة منصة</div>
+    </div>
+  </header>
+
+  <input id="num" type="text" inputmode="tel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="01012345678" aria-label="رقم الموبايل">
+
+  <div id="numMsg"></div>
+  <div id="quota">كل بحث بيعمل <b>8 عمليات بحث</b> — واحدة لكل منصة. الخطة المجانية حوالي <b>1000 عملية في الشهر</b>، يعني حوالي 125 بحث. النتايج بتتحفظ على الموبايل، فلو بحثت نفس الرقم تاني مش بتاخد ولا عملية.</div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+  <button id="retry" type="button">جرب تاني</button>
+
+  <div id="results" aria-live="polite"></div>
+
+  <details id="srcBox" hidden>
+    <summary>مصادر تفتحها بنفسك</summary>
+    <button id="openAll" type="button">افتح الكل</button>
+    <div id="openAllMsg" role="status"></div>
+    <div id="rows"></div>
+  </details>
+
+  <p class="foot">الرقم بيتبعت لمحرك بحث على النت عشان يجيب النتايج. مفيش تتبع، والنتايج بتتخزن على جهازك بس.</p>
+</div>

@@ -1,4 +1,4 @@
-var CACHE = 'raqm-v4';
+var CACHE = 'raqm-v5';
 var ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', function (e) {

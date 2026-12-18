@@ -1,0 +1,15 @@
+const {parseNumber,mentions,hostOk,PLATS}=require('/tmp/raqm/helpers_mod.js');
+const ar = s => s.replace(/[0-9]/g, d => String.fromCharCode(0x0660 + +d));
+const c = parseNumber('01112223344');
+console.log('parse local', c.local, 'forms', c.forms, 'valid', c.valid);
+console.log('parse intl', parseNumber('+201112223344').local, parseNumber('00201112223344').local, parseNumber('1112223344').local);
+const c2 = parseNumber('01154569217');
+console.log('arabic-indic match:', mentions({title:ar('01154569217'),content:'',url:''}, c2));
+console.log('spaced match:', mentions({title:'',content:'call 0111 222 3344 now',url:''}, c));
+console.log('noise false:', mentions({title:'angel number 1111',content:'repeating numbers',url:'https://www.facebook.com/x'}, c));
+console.log('other-number false:', mentions({title:'01155119587',content:'',url:''}, c2));
+console.log('hostOk fb:', hostOk('https://www.facebook.com/a',['facebook.com']));
+console.log('hostOk sub:', hostOk('https://m.facebook.com/a',['facebook.com']));
+console.log('hostOk evil:', hostOk('https://evil.com/facebook.com',['facebook.com']));
+console.log('hostOk x:', hostOk('https://twitter.com/a/status/1',['x.com','twitter.com']));
+console.log('plat count:', PLATS.length, PLATS.map(p=>p.name).join('|'));
