@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>لوحة البحث بالرقم</title>
+<title>البحث بالرقم</title>
 <meta name="theme-color" content="#0d4a3a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,83 +19,121 @@
   --amber:#8a6200; --amber-bg:#fdf3dc;
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0}
+html,body{margin:0;padding:0;overflow-x:hidden}
 body{
   background:var(--cream); color:var(--ink);
   font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic","Cairo",system-ui,sans-serif;
-  font-size:17px; line-height:1.6; -webkit-text-size-adjust:100%;
+  font-size:17px; line-height:1.55; -webkit-text-size-adjust:100%;
 }
-.wrap{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(26px + env(safe-area-inset-bottom))}
-header{display:flex;align-items:center;gap:11px;margin:2px 2px 16px}
+.wrap{max-width:560px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:10px;margin:2px 2px 12px}
 header svg{flex:0 0 auto;display:block}
-h1{margin:0;font-size:20px;font-weight:700;line-height:1.3}
-header .sub{font-size:13px;color:var(--muted);margin-top:1px}
+h1{margin:0;font-size:19px;font-weight:700;line-height:1.3}
+header .sub{font-size:12.5px;color:var(--muted);margin-top:1px}
 
 #num{
-  width:100%; min-height:66px; padding:0 14px;
-  font-size:26px; font-weight:700; letter-spacing:.5px;
+  width:100%; min-height:62px; padding:0 14px;
+  font-size:25px; font-weight:700; letter-spacing:.5px;
   direction:ltr; text-align:left;
-  border:1px solid var(--line); border-radius:18px;
+  border:1px solid var(--line); border-radius:16px;
   background:#fff; color:var(--ink); outline:none;
+  -webkit-appearance:none; appearance:none;
 }
 #num:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(13,74,58,.13)}
-#numMsg{font-size:13.5px;color:var(--muted);margin:8px 3px 0;min-height:20px}
-#numMsg.warn{color:var(--amber);background:var(--amber-bg);border:1px solid #ecd8a8;border-radius:12px;padding:8px 10px;margin-top:8px}
+#numMsg{font-size:13px;color:var(--muted);margin:6px 3px 0;min-height:18px}
+#numMsg.warn{color:var(--amber);background:var(--amber-bg);border:1px solid #ecd8a8;border-radius:10px;padding:7px 9px}
 
-#openAll{
-  display:none; width:100%; min-height:66px; margin-top:16px;
-  font:inherit; font-size:20px; font-weight:700;
-  color:var(--cream); background:var(--green);
-  border:0; border-radius:18px; cursor:pointer;
+#status{font-size:14px;color:var(--muted);margin:10px 3px 0;min-height:20px}
+#status.load{color:var(--green)}
+#status.err{color:#8a2b1f}
+#retry{
+  display:none; margin-top:8px; min-height:44px; padding:0 16px;
+  font:inherit; font-size:15px; font-weight:700; color:var(--cream);
+  background:var(--green); border:0; border-radius:12px;
+}
+
+#results{margin-top:4px}
+.res{
+  display:block; padding:12px 14px; margin-top:10px;
+  background:var(--card); border:1px solid var(--line); border-radius:14px;
+  color:var(--ink); text-decoration:none;
   -webkit-tap-highlight-color:transparent;
 }
-#openAll:active{transform:translateY(1px)}
-#openAllMsg{display:none;font-size:13.5px;border-radius:12px;padding:9px 11px;margin-top:10px;background:var(--amber-bg);border:1px solid #ecd8a8;color:var(--amber)}
-#openAllMsg.ok{background:var(--green-soft);border-color:var(--line-2);color:var(--green)}
+.res:active{background:var(--green-soft)}
+.res .rt{display:block; font-size:16px; font-weight:700; line-height:1.4; overflow-wrap:break-word; word-wrap:break-word; word-break:break-word}
+.res .ru{display:block; font-size:12px; color:var(--green); direction:ltr; text-align:left; margin-top:3px; word-break:break-all; overflow-wrap:break-word}
+.res .rs{display:block; font-size:13.5px; color:var(--muted); margin-top:5px; line-height:1.5; overflow-wrap:break-word; word-wrap:break-word; word-break:break-word}
 
-#rows{margin-top:12px;display:grid;gap:10px}
+details#srcBox{margin-top:18px; border-top:1px solid var(--line); padding-top:12px}
+details#srcBox summary{font-size:14px; font-weight:700; color:var(--green); cursor:pointer; padding:4px 2px; list-style:none}
+details#srcBox summary::-webkit-details-marker{display:none}
+details#srcBox summary:before{content:"\25BE  "; font-size:12px}
+#openAll{
+  width:100%; min-height:52px; margin-top:10px;
+  font:inherit; font-size:17px; font-weight:700;
+  color:var(--cream); background:var(--green);
+  border:0; border-radius:14px;
+  -webkit-tap-highlight-color:transparent;
+}
+#openAllMsg{display:none;font-size:13px;border-radius:10px;padding:8px 10px;margin-top:8px;background:var(--amber-bg);border:1px solid #ecd8a8;color:var(--amber)}
+#openAllMsg.ok{background:var(--green-soft);border-color:var(--line-2);color:var(--green)}
+#rows{margin-top:8px}
 .row{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
-  min-height:66px;padding:0 16px;
-  background:var(--card);border:1px solid var(--line);border-radius:18px;
-  color:var(--ink);text-decoration:none;font-size:18.5px;font-weight:700;
+  min-height:54px;padding:0 14px;margin-top:8px;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  color:var(--ink);text-decoration:none;font-size:16px;font-weight:700;
   -webkit-tap-highlight-color:transparent;
 }
 .row:active{background:var(--green-soft)}
-.row .go{color:var(--green);font-size:17px;font-weight:700;opacity:.75}
-.empty{text-align:center;color:var(--muted);font-size:15px;padding:26px 8px}
-.foot{text-align:center;color:var(--muted);font-size:12.5px;margin:20px 4px 0;line-height:1.6}
+.row .go{color:var(--green);font-size:16px;font-weight:700;opacity:.75}
+.foot{text-align:center;color:var(--muted);font-size:12px;margin:18px 4px 0;line-height:1.6}
 </style>
 </head>
 <body>
 <div class="wrap">
 
   <header>
-    <svg width="42" height="42" viewBox="0 0 48 48" aria-hidden="true">
+    <svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true">
       <circle cx="24" cy="24" r="21" fill="none" stroke="#0d4a3a" stroke-width="1.5" opacity=".35"/>
       <path d="M30.6 9.4a15.6 15.6 0 1 0 8.2 20.5A12.6 12.6 0 0 1 30.6 9.4z" fill="#0d4a3a"/>
       <circle cx="37.4" cy="13.2" r="2.1" fill="#0d4a3a"/>
     </svg>
     <div>
-      <h1>لوحة البحث بالرقم</h1>
-      <div class="sub">اكتب الرقم وافتح المصادر اللي عايزها</div>
+      <h1>البحث بالرقم</h1>
+      <div class="sub">اكتب الرقم والنتايج تظهر تحت</div>
     </div>
   </header>
 
-  <input id="num" type="text" inputmode="tel" autocomplete="off" placeholder="01012345678" aria-label="رقم الموبايل">
-  <div id="numMsg">اكتب الرقم بأي شكل: ٠١٠… أو +٢٠… أو بمسافات.</div>
+  <input id="num" type="text" inputmode="tel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="01012345678" aria-label="رقم الموبايل">
 
-  <button id="openAll" type="button">افتح الكل</button>
-  <div id="openAllMsg" role="status"></div>
+  <div id="numMsg"></div>
+  <div id="status" role="status" aria-live="polite"></div>
+  <button id="retry" type="button">جرب تاني</button>
 
-  <div id="rows" aria-live="polite"></div>
+  <div id="results" aria-live="polite"></div>
 
-  <p class="foot">الأداة بتجهّز روابط بس وإنت اللي بتفتحها: مفيش سحب بيانات ولا قواعد بيانات مسربة ولا تتبع، والبيانات على جهازك.</p>
+  <details id="srcBox" hidden>
+    <summary>مصادر تفتحها بنفسك</summary>
+    <button id="openAll" type="button">افتح الكل</button>
+    <div id="openAllMsg" role="status"></div>
+    <div id="rows"></div>
+  </details>
+
+  <p class="foot">الرقم بيتبعت لمحرك بحث على النت عشان يجيب النتايج. مفيش تتبع، والنتايج بتتخزن على جهازك بس.</p>
 </div>
 
 <script>
 (function(){
 'use strict';
+
+var API = 'https://api.tavily.com/search';
+var KEY = 'tvly-ffl7K-OwLnLeHwb35D2TZnzbTOtQag6BxMLmsisz2SVmGr0y';
+var CACHE_KEY = 'raqm_results_v1';
+var CACHE_TTL = 7 * 24 * 60 * 60 * 1000;
+
+var $ = function(id){ return document.getElementById(id); };
+var state = { cur:null, timer:null, cache:{}, busy:false, lastQ:'' };
 
 function toAsciiDigits(s){
   return String(s == null ? '' : s)
@@ -121,6 +159,7 @@ function parseNumber(raw){
     local: local,
     intl: '+' + bare,
     bare: bare,
+    digits: d,
     valid: /^01[0125][0-9]{8}$/.test(local)
   };
 }
@@ -128,7 +167,6 @@ function parseNumber(raw){
 function google(q){ return 'https://www.google.com/search?q=' + encodeURIComponent(q); }
 function siteQuery(v, domain){ return google('"' + v + '" site:' + domain); }
 
-/* one row per source; the number goes in the form each source expects */
 var SOURCES = [
   { name:'جوجل',        url:function(c){ return google('"' + c.local + '"'); } },
   { name:'تروكولر',     url:function(c){ return 'https://www.truecaller.com/search/eg/' + c.bare; } },
@@ -143,61 +181,175 @@ var SOURCES = [
   { name:'يوتيوب',      url:function(c){ return siteQuery(c.local, 'youtube.com'); } },
   { name:'لينكد إن',    url:function(c){ return siteQuery(c.local, 'linkedin.com'); } }
 ];
-
-/* the bulk button: the five that answer fastest */
 var BULK = ['جوجل', 'تروكولر', 'واتساب', 'فيسبوك', 'خرائط جوجل'];
 
-var state = { cur:null };
-var $ = function(id){ return document.getElementById(id); };
+function setStatus(text, kind){
+  var s = $('status');
+  s.textContent = text || '';
+  s.className = kind || '';
+  $('retry').style.display = (kind === 'err') ? 'block' : 'none';
+}
 
-function renderRows(){
-  var box = $('rows');
-  box.innerHTML = '';
-  if(!state.cur){
-    $('openAll').style.display = 'none';
-    var p = document.createElement('p');
-    p.className = 'empty';
-    p.textContent = 'لسه مفيش رقم.';
-    box.appendChild(p);
-    return;
-  }
-  $('openAll').style.display = 'block';
-  SOURCES.forEach(function(s){
+function clearResults(){
+  var box = $('results');
+  while(box.firstChild) box.removeChild(box.firstChild);
+}
+
+function hostOf(url){
+  var m = String(url).match(/^https?:\/\/([^\/?#]+)/i);
+  return m ? m[1].replace(/^www\./i, '') : String(url);
+}
+
+function renderResults(items){
+  clearResults();
+  var box = $('results');
+  if(!items.length){ setStatus('مفيش نتايج للرقم ده. جرب رقم تاني.', ''); return; }
+  setStatus(items.length + ' نتيجة', '');
+  for(var i = 0; i < items.length; i++){
+    var it = items[i];
     var a = document.createElement('a');
-    a.className = 'row';
-    a.href = s.url(state.cur);
+    a.className = 'res';
+    a.href = it.u;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
-    a.dataset.source = s.name;
-    var nm = document.createElement('span');
-    nm.textContent = s.name;
-    var go = document.createElement('span');
-    go.className = 'go';
-    go.textContent = '↗';
-    a.appendChild(nm); a.appendChild(go);
+    var t = document.createElement('span');
+    t.className = 'rt'; t.textContent = it.t;
+    var u = document.createElement('span');
+    u.className = 'ru'; u.textContent = hostOf(it.u);
+    var s = document.createElement('span');
+    s.className = 'rs'; s.textContent = it.s;
+    a.appendChild(t); a.appendChild(u); a.appendChild(s);
     box.appendChild(a);
-  });
+  }
+}
+
+function loadCache(){
+  try{
+    var raw = window.localStorage.getItem(CACHE_KEY);
+    var o = raw ? JSON.parse(raw) : null;
+    state.cache = (o && typeof o === 'object') ? o : {};
+  }catch(e){ state.cache = {}; }
+}
+function saveCache(){
+  try{ window.localStorage.setItem(CACHE_KEY, JSON.stringify(state.cache)); }catch(e){}
+}
+
+function showError(msg){
+  clearResults();
+  setStatus(msg, 'err');
+}
+
+function doSearch(q){
+  var hit = state.cache[q];
+  if(hit && hit.t && (new Date().getTime() - hit.t) < CACHE_TTL && hit.items && hit.items.length){
+    renderResults(hit.items);
+    return;
+  }
+  state.busy = true;
+  state.lastQ = q;
+  clearResults();
+  setStatus('بيدور…', 'load');
+  var xhr = new XMLHttpRequest();
+  var finished = false;
+  function done(fn, arg){ if(finished) return; finished = true; state.busy = false; fn(arg); }
+  try{
+    xhr.open('POST', API, true);
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.setRequestHeader('Authorization', 'Bearer ' + KEY);
+    xhr.timeout = 15000;
+    xhr.onreadystatechange = function(){
+      if(xhr.readyState !== 4) return;
+      if(xhr.status === 200){
+        var data = null;
+        try{ data = JSON.parse(xhr.responseText); }catch(e){ data = null; }
+        if(!data || !data.results){ done(showError, 'مش قادر أقرا نتيجة البحث. جرب تاني.'); return; }
+        var items = [], i, r;
+        for(i = 0; i < data.results.length && items.length < 10; i++){
+          r = data.results[i];
+          if(!r || !r.url) continue;
+          items.push({
+            t: String(r.title || r.url),
+            u: String(r.url),
+            s: String(r.content || '').replace(/\s+/g, ' ').slice(0, 220)
+          });
+        }
+        state.cache[q] = { t: new Date().getTime(), items: items };
+        saveCache();
+        done(renderResults, items);
+      } else if(xhr.status === 0){
+        done(showError, 'مفيش اتصال بالنت. اتأكد من الشبكة وجرب تاني.');
+      } else if(xhr.status === 429){
+        done(showError, 'البحث مشغول دلوقتي. استنى شوية وجرب تاني.');
+      } else {
+        done(showError, 'البحث مش شغال دلوقتي. جرب تاني بعد شوية.');
+      }
+    };
+    xhr.ontimeout = function(){ done(showError, 'البحث خد وقت طويل. جرب تاني.'); };
+    xhr.onerror = function(){ done(showError, 'مفيش اتصال بالبحث. جرب تاني.'); };
+    xhr.send(JSON.stringify({ query: q, max_results: 10, search_depth: 'basic' }));
+  }catch(e){
+    done(showError, 'المتصفح منع البحث. جرب تاني.');
+  }
 }
 
 function renderNumber(){
   var msg = $('numMsg'), c = state.cur;
   if(!c){
     msg.className = '';
-    msg.textContent = 'اكتب الرقم بأي شكل: ٠١٠… أو +٢٠… أو بمسافات.';
+    msg.textContent = '';
   } else if(c.valid){
     msg.className = '';
     msg.textContent = 'الرقم: ' + iso(c.local);
   } else {
     msg.className = 'warn';
-    msg.textContent = 'الرقم مش شكله رقم موبايل مصري (010/011/012/015 و١١ رقم). هبني الروابط بيه برضه، بس راجعه.';
+    msg.textContent = 'الرقم مش شكله رقم موبايل مصري (010/011/012/015 و١١ رقم). هدوّر عليه زي ما هو.';
   }
 }
 
-function setNumber(raw){
-  state.cur = parseNumber(raw);
-  renderNumber(); renderRows();
-  var m = $('openAllMsg');
-  m.style.display = 'none'; m.textContent = ''; m.className = '';
+function renderRows(){
+  var box = $('rows'), c = state.cur;
+  while(box.firstChild) box.removeChild(box.firstChild);
+  $('srcBox').hidden = !c;
+  if(!c) return;
+  for(var i = 0; i < SOURCES.length; i++){
+    var s = SOURCES[i];
+    var a = document.createElement('a');
+    a.className = 'row';
+    a.href = s.url(c);
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    var nm = document.createElement('span');
+    nm.textContent = s.name;
+    var go = document.createElement('span');
+    go.className = 'go';
+    go.textContent = '\u2197';
+    a.appendChild(nm); a.appendChild(go);
+    box.appendChild(a);
+  }
+}
+
+function onInput(){
+  var raw = $('num').value;
+  var p = parseNumber(raw);
+  state.cur = p;
+  renderNumber();
+  renderRows();
+  if(state.timer){ clearTimeout(state.timer); state.timer = null; }
+  var d = digitsOf(raw);
+  if(!d){
+    clearResults();
+    setStatus('اكتب رقم الموبايل والنتايج هتظهر هنا.', '');
+    return;
+  }
+  if(d.length < 8){
+    clearResults();
+    setStatus('كمّل الرقم…', '');
+    return;
+  }
+  var q = p ? p.local : d;
+  if(q === state.lastQ && $('results').firstChild) return;
+  setStatus('بيدور…', 'load');
+  state.timer = setTimeout(function(){ doSearch(q); }, 700);
 }
 
 function openAll(){
@@ -207,43 +359,50 @@ function openAll(){
     m.textContent = 'اكتب الرقم الأول.';
     return;
   }
-  var links = SOURCES.filter(function(s){ return BULK.indexOf(s.name) !== -1; })
-                     .map(function(s){ return s.url(state.cur); });
-  var opened = 0;
-  links.forEach(function(u){
-    var w = null;
-    try{ w = window.open(u, '_blank'); }catch(e){ w = null; }
+  var links = [], i;
+  for(i = 0; i < SOURCES.length; i++){
+    if(BULK.indexOf(SOURCES[i].name) !== -1) links.push(SOURCES[i].url(state.cur));
+  }
+  var opened = 0, j, w;
+  for(j = 0; j < links.length; j++){
+    w = null;
+    try{ w = window.open(links[j], '_blank'); }catch(e){ w = null; }
     if(w && !w.closed) opened++;
-  });
+  }
   m.style.display = 'block';
   if(opened === links.length){
     m.className = 'ok';
     m.textContent = 'فتحت ' + opened + ' تبويبات. اسحب بينهم من فوق.';
   } else if(opened > 0){
     m.className = '';
-    m.textContent = 'فتحت ' + opened + ' من ' + links.length + '. المتصفح منع الباقي: اضغط أيقونة القفل جنب العنوان ← النوافذ المنبثقة ← السماح، وبعدها جرّب تاني. أو افتحهم من القايمة تحت.';
+    m.textContent = 'فتحت ' + opened + ' من ' + links.length + '. المتصفح منع الباقي: من قائمة Chrome اختار «النوافذ المنبثقة» واسمح، وبعدها جرب تاني.';
   } else {
     m.className = '';
-    m.textContent = 'المتصفح منع فتح التبويبات. جرّب «افتح الكل» تاني واختار «السماح»، أو افتح كل مصدر من القايمة تحت.';
+    m.textContent = 'المتصفح منع فتح التبويبات. جرب «افتح الكل» تاني واختار «السماح».';
   }
 }
 
 function init(){
-  $('num').addEventListener('input', function(){ setNumber(this.value); });
+  loadCache();
+  $('num').addEventListener('input', onInput);
   $('openAll').addEventListener('click', openAll);
-  setNumber('');
-}
-
-window.__wb = { parseNumber:parseNumber, state:state, setNumber:setNumber, sources:SOURCES, bulk:BULK };
-
-if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
-  window.addEventListener('load', function(){
-    navigator.serviceWorker.register('sw.js').catch(function(){});
+  $('retry').addEventListener('click', function(){
+    var q = state.lastQ;
+    if(!q){ onInput(); return; }
+    state.cache[q] = null;
+    doSearch(q);
   });
+  setStatus('اكتب رقم الموبايل والنتايج هتظهر هنا.', '');
 }
 
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();
+
+if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
+  window.addEventListener('load', function(){
+    try{ navigator.serviceWorker.register('sw.js'); }catch(e){}
+  });
+}
 })();
 </script>
 </body>
