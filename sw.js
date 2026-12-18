@@ -1,4 +1,4 @@
-var CACHE = 'raqm-v3';
+var CACHE = 'raqm-v4';
 var ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -14,7 +14,16 @@ self.addEventListener('install', function (e) {
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
     return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
-  }).then(function () { return self.clients.claim(); }));
+  }).then(function () { return self.clients.claim(); })
+      .then(function () {
+        /* a new build just took over: refresh open pages once so nobody keeps
+           staring at the previous cached version. */
+        return self.clients.matchAll({ type: 'window' }).then(function (list) {
+          list.forEach(function (c) {
+            try { c.navigate(c.url); } catch (err) {}
+          });
+        });
+      }));
 });
 
 /* pages and the shell: always try the network first, so a new build shows up
